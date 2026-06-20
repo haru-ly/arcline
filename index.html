@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARCLINE</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <span class="logo" onclick="App.nav('home')">ARCLINE</span>
+  <div class="nav-links">
+    <button class="nav-tab active" data-page="home"   onclick="App.nav('home',this)">홈</button>
+    <button class="nav-tab"        data-page="chart"  onclick="App.nav('chart',this)">차트</button>
+    <button class="nav-tab"        data-page="artists" onclick="App.nav('artists',this)">아티스트</button>
+    <button class="nav-tab upload-tab hidden" data-page="upload" onclick="App.nav('upload',this)">업로드</button>
+  </div>
+  <div class="nav-right">
+    <div id="nav-guest">
+      <button class="btn-outline" onclick="App.nav('auth')">로그인</button>
+      <button class="btn-fill"    onclick="App.nav('auth','join')">회원가입</button>
+    </div>
+    <div id="nav-member" class="hidden">
+      <span class="user-chip" id="u-chip"></span>
+      <button class="btn-outline" onclick="Auth.logout()">로그아웃</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HOME ============ -->
+<main class="page active" id="pg-home">
+  <div class="home-grid">
+    <div class="main-col">
+      <div class="sec-head">
+        <span class="sec-ttl">실시간 차트</span>
+        <button class="sec-more" onclick="App.nav('chart',document.querySelector('[data-page=chart]'))">전체보기</button>
+      </div>
+      <table class="chart-table" id="home-chart-table"></table>
+
+      <div class="divider"></div>
+
+      <div class="sec-head"><span class="sec-ttl">신규 앨범</span></div>
+      <div class="album-grid" id="home-album-grid"></div>
+    </div>
+    <div class="side-col">
+      <div class="sec-head"><span class="sec-ttl">아티스트</span></div>
+      <div id="home-artist-list"></div>
+    </div>
+  </div>
+</main>
+
+<!-- ============ CHART ============ -->
+<main class="page" id="pg-chart">
+  <div class="page-wrap">
+    <div class="sec-head" style="margin-bottom:16px">
+      <span class="sec-ttl">ARCLINE 차트</span>
+      <span class="chart-sub">감상 수 기준 · 실시간 업데이트</span>
+    </div>
+    <table class="chart-table full" id="full-chart-table"></table>
+  </div>
+</main>
+
+<!-- ============ ARTISTS ============ -->
+<main class="page" id="pg-artists">
+  <div class="page-wrap">
+    <div class="sec-head" style="margin-bottom:16px"><span class="sec-ttl">아티스트</span></div>
+    <div id="all-artist-list"></div>
+  </div>
+</main>
+
+<!-- ============ ARTIST CHANNEL ============ -->
+<main class="page" id="pg-channel">
+  <div class="ch-banner">
+    <div class="ch-inner">
+      <div class="ch-ava" id="ch-ava"></div>
+      <div class="ch-meta">
+        <div class="ch-name" id="ch-name"></div>
+        <div class="ch-genre" id="ch-genre"></div>
+        <div class="ch-stats">
+          <span class="ch-stat">앨범 <strong id="ch-alb-cnt">0</strong></span>
+          <span class="ch-stat">총 재생 <strong id="ch-plays">0</strong></span>
+          <span class="ch-stat">팬 <strong id="ch-fans">0</strong></span>
+        </div>
+        <button class="follow-btn" id="follow-btn" onclick="App.toggleFollow()">팔로우</button>
+      </div>
+    </div>
+  </div>
+  <div class="page-wrap" style="padding-top:20px">
+    <div class="sec-head"><span class="sec-ttl">앨범</span></div>
+    <div class="album-grid" id="ch-album-grid"></div>
+    <div class="sec-head" style="margin-top:24px"><span class="sec-ttl">인기 트랙</span></div>
+    <table class="chart-table" id="ch-track-table"></table>
+  </div>
+</main>
+
+<!-- ============ UPLOAD ============ -->
+<main class="page" id="pg-upload">
+  <div class="up-form">
+    <div class="up-ttl">앨범 업로드</div>
+
+    <!-- 커버 이미지 -->
+    <div class="fg">
+      <label class="fl">앨범 커버 이미지</label>
+      <div class="drop-area" id="cover-drop" onclick="document.getElementById('cover-input').click()">
+        <img id="cover-preview" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:7px;position:absolute;inset:0" />
+        <div id="cover-placeholder">
+          <i class="ti ti-photo drop-ico"></i>
+          <div class="drop-txt">클릭하여 커버 선택</div>
+          <div class="drop-hint">JPG · PNG · 최대 10MB</div>
+        </div>
+      </div>
+      <input type="file" id="cover-input" accept="image/*" style="display:none" onchange="Upload.previewCover(event)" />
+    </div>
+
+    <!-- 앨범 제목 -->
+    <div class="fg">
+      <label class="fl">앨범 제목</label>
+      <input class="fi" type="text" id="alb-title" placeholder="앨범 제목" />
+    </div>
+
+    <!-- 장르 -->
+    <div class="fg">
+      <label class="fl">장르</label>
+      <select class="fi" id="alb-genre">
+        <option value="K-POP">K-POP</option>
+        <option value="R&B">R&B / Soul</option>
+        <option value="발라드">발라드</option>
+        <option value="힙합">힙합</option>
+        <option value="팝">팝 / 인디</option>
+        <option value="기타">기타</option>
+      </select>
+    </div>
+
+    <!-- 수록곡 -->
+    <div class="fg">
+      <label class="fl">수록곡 (MP3)</label>
+      <div class="drop-area track-drop" onclick="document.getElementById('track-input').click()">
+        <i class="ti ti-music-plus drop-ico"></i>
+        <div class="drop-txt">MP3 파일 선택 (복수 가능)</div>
+        <div class="drop-hint">track당 최대 50MB</div>
+      </div>
+      <input type="file" id="track-input" accept="audio/mpeg" multiple style="display:none" onchange="Upload.addTracks(event)" />
+      <div class="trk-upload-list" id="up-track-list"></div>
+    </div>
+
+    <!-- 업로드 버튼 -->
+    <button class="submit-btn" id="up-submit-btn" onclick="Upload.submit()">앨범 업로드</button>
+    <div class="up-progress hidden" id="up-progress">
+      <div class="up-progress-bar"><div class="up-progress-fill" id="up-progress-fill"></div></div>
+      <span class="up-progress-txt" id="up-progress-txt">업로드 중...</span>
+    </div>
+  </div>
+</main>
+
+<!-- ============ AUTH ============ -->
+<main class="page" id="pg-auth">
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div class="auth-logo">ARCLINE</div>
+      <div class="auth-sub">아티스트와 팬을 위한 음악 플랫폼</div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="Auth.switchTab('login',this)">로그인</button>
+        <button class="auth-tab"        onclick="Auth.switchTab('join',this)">회원가입</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div class="auth-panel active" id="af-login">
+        <div class="fg"><label class="fl">이메일</label><input class="fi" type="email" id="l-email" placeholder="이메일 주소" /></div>
+        <div class="fg"><label class="fl">비밀번호</label><input class="fi" type="password" id="l-pw" placeholder="비밀번호" /></div>
+        <button class="submit-btn" onclick="Auth.login()">로그인</button>
+        <div class="auth-foot">
+          <a onclick="Auth.resetPassword()">비밀번호 재설정</a>
+        </div>
+      </div>
+
+      <!-- JOIN -->
+      <div class="auth-panel" id="af-join">
+        <div class="fg"><label class="fl">이메일</label><input class="fi" type="email" id="j-email" placeholder="이메일 주소" /></div>
+        <div class="fg"><label class="fl">비밀번호</label><input class="fi" type="password" id="j-pw" placeholder="8자 이상" /></div>
+        <div class="fg">
+          <label class="fl">계정 유형</label>
+          <select class="fi" id="j-type" onchange="Auth.toggleArtistField()">
+            <option value="fan">팬 (개인)</option>
+            <option value="artist">아티스트</option>
+          </select>
+        </div>
+        <div class="fg hidden" id="j-aname-wrap">
+          <label class="fl">아티스트명</label>
+          <input class="fi" type="text" id="j-aname" placeholder="활동명" />
+        </div>
+        <button class="submit-btn" onclick="Auth.join()">가입하기</button>
+        <div class="auth-foot">가입 시 <a href="#">이용약관</a> 및 <a href="#">개인정보처리방침</a>에 동의합니다.</div>
+      </div>
+
+      <!-- CHANGE PW (로그인 후) -->
+      <div class="auth-panel" id="af-changepw">
+        <div class="fg"><label class="fl">새 비밀번호</label><input class="fi" type="password" id="cpw-new" placeholder="새 비밀번호 (8자 이상)" /></div>
+        <div class="fg"><label class="fl">새 비밀번호 확인</label><input class="fi" type="password" id="cpw-confirm" placeholder="비밀번호 확인" /></div>
+        <button class="submit-btn" onclick="Auth.changePassword()">비밀번호 변경</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ============ PLAYER ============ -->
+<div class="player hidden" id="player">
+  <div class="p-track">
+    <div class="p-cover" id="p-cover"><i class="ti ti-music"></i></div>
+    <div class="p-info">
+      <div class="p-tname" id="p-tname">—</div>
+      <div class="p-artist" id="p-artist">—</div>
+    </div>
+  </div>
+  <div class="p-controls">
+    <button class="p-btn" onclick="Player.prev()" aria-label="이전 곡"><i class="ti ti-player-skip-back"></i></button>
+    <button class="p-play" id="p-play" onclick="Player.toggle()" aria-label="재생/일시정지">
+      <i class="ti ti-player-play" id="p-ico"></i>
+    </button>
+    <button class="p-btn" onclick="Player.next()" aria-label="다음 곡"><i class="ti ti-player-skip-forward"></i></button>
+  </div>
+  <div class="p-progress-wrap">
+    <span class="p-time" id="p-cur">0:00</span>
+    <div class="p-bar" onclick="Player.seek(event)">
+      <div class="p-fill" id="p-fill" style="width:0%"></div>
+    </div>
+    <span class="p-time" id="p-dur">—</span>
+  </div>
+  <div class="p-vol">
+    <i class="ti ti-volume"></i>
+    <input type="range" id="vol-range" min="0" max="1" step="0.05" value="0.8" oninput="Player.setVol(this.value)" />
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
